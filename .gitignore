@@ -233,3 +233,7 @@ internal/cpp/cmake-build-debug/
 bin/*
 !bin/.gitkeep
 .claude/settings.local.json
+
+# TAPD export output (tools/tapd-export)
+/tapd_docs/
+/tapd_export/
