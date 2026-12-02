@@ -352,3 +352,94 @@ func TestBuildFilterMetadataEmptyChecks(t *testing.T) {
 		t.Fatalf("empty filter = %q", sqlText)
 	}
 }
+
+// TestBuildFilterOrCompoundDoesNotZeroRowSet is the knowledge-compilation
+// regression: the default dataset-search filter is
+// {"or": [{"must_not": {"exists": "compile_kwd"}}, {"scope_kwd": "dataset"}]}.
+// The compound key used to fall through to the default branch, miss the
+// column lookup, and render bare 1=0 — every Vastbase search silently
+// returned zero rows. The or-clause must keep the ordinary-chunks branch
+// matchable instead of zeroing the whole row set.
+func TestBuildFilterOrCompoundDoesNotZeroRowSet(t *testing.T) {
+	filter := map[string]interface{}{
+		"or": []map[string]interface{}{
+			{"must_not": map[string]interface{}{"exists": "compile_kwd"}},
+			{"scope_kwd": "dataset"},
+		},
+	}
+	sqlText, args, err := buildFilter(filter, "chunk", testColumns())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sqlText != `((("compile_kwd" IS NULL OR "compile_kwd" = '')) OR (1=0))` {
+		t.Fatalf("filter = %q", sqlText)
+	}
+	if len(args) != 0 {
+		t.Fatalf("args = %#v", args)
+	}
+}
+
+// TestBuildFilterOrCompoundWithoutColumns checks the or-clause against a
+// table that predates the compilation columns: must_not on a missing column
+// holds everywhere, so the filter must stay satisfiable, not 1=0.
+func TestBuildFilterOrCompoundWithoutColumns(t *testing.T) {
+	columns := map[string]columnMeta{
+		"id":            {name: "id", dataType: "varchar"},
+		"kb_id":         {name: "kb_id", dataType: "varchar"},
+		"available_int": {name: "available_int", dataType: "integer"},
+	}
+	sqlText, _, err := buildFilter(map[string]interface{}{
+		"or": []map[string]interface{}{
+			{"must_not": map[string]interface{}{"exists": "compile_kwd"}},
+			{"scope_kwd": "dataset"},
+		},
+	}, "chunk", columns)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sqlText != `((1=1) OR (1=0))` {
+		t.Fatalf("filter = %q", sqlText)
+	}
+}
+
+// TestBuildFilterCompoundPlaceholderShifting checks that child clauses'
+// placeholders renumber past the outer statement's bound args, so args stay
+// aligned with placeholder order.
+func TestBuildFilterCompoundPlaceholderShifting(t *testing.T) {
+	sqlText, args, err := buildFilter(map[string]interface{}{
+		"kb_id": "kb-1",
+		"or": []map[string]interface{}{
+			{"available_int": 1},
+			{"doc_id": "doc-2"},
+		},
+	}, "chunk", testColumns())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sqlText != `"kb_id" = $1 AND (("available_int" = $2) OR ("doc_id" = $3))` {
+		t.Fatalf("filter = %q", sqlText)
+	}
+	if !reflect.DeepEqual(args, []interface{}{"kb-1", 1, "doc-2"}) {
+		t.Fatalf("args = %#v", args)
+	}
+}
+
+// TestBuildFilterAndCompoundJoinsChildren checks the and flavor and nesting:
+// compound clauses recurse, each level parenthesized.
+func TestBuildFilterAndCompoundJoinsChildren(t *testing.T) {
+	sqlText, args, err := buildFilter(map[string]interface{}{
+		"and": []map[string]interface{}{
+			{"or": []map[string]interface{}{{"doc_id": "doc-1"}, {"doc_id": "doc-2"}}},
+			{"available_int": 1},
+		},
+	}, "chunk", testColumns())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sqlText != `(((("doc_id" = $1) OR ("doc_id" = $2))) AND ("available_int" = $3))` {
+		t.Fatalf("filter = %q", sqlText)
+	}
+	if !reflect.DeepEqual(args, []interface{}{"doc-1", "doc-2", 1}) {
+		t.Fatalf("args = %#v", args)
+	}
+}

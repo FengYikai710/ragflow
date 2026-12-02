@@ -24,6 +24,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"ragflow/internal/engine/types"
 )
 
 var placeholderRegex = regexp.MustCompile(`\$(\d+)`)
@@ -109,6 +111,39 @@ func buildFilter(condition map[string]interface{}, kind string, columns map[stri
 			continue
 		}
 		switch key {
+		case "and", "or":
+			// Compound conditions: knowledge-compilation scoping (and any
+			// other caller) sends {"or": [cond1, cond2]}-shaped filters the
+			// ES engine renders as bool should/filter clauses. Without this
+			// case the compound key fell to the default branch, missed the
+			// column lookup, and rendered 1=0 — every search silently
+			// returned zero rows. Children render as parenthesized
+			// sub-clauses joined by AND/OR; each child's placeholders are
+			// relative to its own arg list, so they shift past everything
+			// bound so far (the builder's args plus earlier siblings').
+			children := types.FilterClauses(value)
+			if len(children) == 0 {
+				continue
+			}
+			subParts := make([]string, 0, len(children))
+			subArgs := make([]interface{}, 0)
+			for _, child := range children {
+				childSQL, childArgs, err := buildFilter(child, kind, columns)
+				if err != nil {
+					return "", nil, err
+				}
+				subParts = append(subParts, "("+shiftPlaceholders(childSQL, len(filter.args)+len(subArgs))+")")
+				subArgs = append(subArgs, childArgs...)
+			}
+			if len(subParts) == 0 {
+				continue
+			}
+			joiner := " AND "
+			if key == "or" {
+				joiner = " OR "
+			}
+			filter.raw("(" + strings.Join(subParts, joiner) + ")")
+			filter.args = append(filter.args, subArgs...)
 		case "exists":
 			column, ok := value.(string)
 			if !ok {
