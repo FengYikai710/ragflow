@@ -473,6 +473,10 @@ class RetryingPooledVastbaseBDatabase(PooledPostgresqlDatabase):
     returning_clause = False
 
     def __init__(self, *args, **kwargs):
+        # The unified vastbase: config block also carries doc-engine-only keys
+        # (db_name, dbcompatibility); drop them so only connect kwargs remain.
+        kwargs.pop("db_name", None)
+        kwargs.pop("dbcompatibility", None)
         self.max_retries = kwargs.pop("max_retries", 5)
         self.retry_delay = kwargs.pop("retry_delay", 1)
         super().__init__(*args, **kwargs)

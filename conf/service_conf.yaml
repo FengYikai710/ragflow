@@ -4,19 +4,17 @@ ragflow:
 admin:
   host: 0.0.0.0
   http_port: 9381
-vb:
-  host: 'host.docker.internal'
-  port: 5432
-  user: 'vastbase'
-  password: 'Vastdata@123'
-  db_name: 'vastbase'
-  dbcompatibility: 'B'
+# Unified Vastbase access config: host/port/user/password/dbcompatibility are
+# shared; `name` is the metadata database (DB_TYPE=vastbase) and `db_name` is
+# the doc-engine vector database (DOC_ENGINE=vastbase).
 vastbase:
-  name: 'rag_flow'
-  user: 'vastbase'
-  password: 'Vastdata@123'
   host: 'host.docker.internal'
   port: 5432
+  user: 'vastbase'
+  password: 'Vastdata@123'
+  dbcompatibility: 'B'
+  name: 'rag_flow'
+  db_name: 'vastbase'
   max_connections: 50
   stale_timeout: 300
 mysql:

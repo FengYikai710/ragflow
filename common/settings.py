@@ -326,7 +326,7 @@ def init_settings():
         OB = get_base_config("seekdb", {})
         docStoreConn = rag.utils.ob_conn.OBConnection()
     elif lower_case_doc_engine == "vastbase":
-        VB = get_base_config("vb", {})
+        VB = get_base_config("vastbase", {})
         docStoreConn = rag.utils.vastbase_conn.VBConnection()
     else:
         raise Exception(f"Not supported doc engine: {DOC_ENGINE}")

@@ -78,6 +78,23 @@ class TestVastbaseDatabase:
         assert db.max_retries == 10
         assert db.retry_delay == 2
 
+    def test_vastbase_database_strips_unified_block_keys(self):
+        """The unified vastbase: block carries doc-engine-only keys; the
+        metadata driver must drop them instead of passing them to psycopg2."""
+        db = RetryingPooledVastbaseBDatabase(
+            "rag_flow",
+            host="localhost",
+            port=5432,
+            user="ragflow",
+            password="password",
+            dbcompatibility="B",
+            db_name="rag_vec",
+        )
+        assert db is not None
+        connect_params = db.connect_params
+        assert "dbcompatibility" not in connect_params
+        assert "db_name" not in connect_params
+
     def test_pooled_database_enum_values(self):
         """Test PooledDatabase enum has all expected values."""
         expected = {"MYSQL", "OCEANBASE", "POSTGRES", "VASTBASE"}
