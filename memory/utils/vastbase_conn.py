@@ -58,7 +58,7 @@ class VBConnection:
         self.port = vb_config.get("port", 5432)
         self.user = vb_config.get("user", "ragflow")
         self.password = vb_config.get("password", "Infini_Rag@123")
-        self.db_name = vb_config.get("db_name", "ragflow")
+        self.db_name = vb_config.get("vec_dbname", "ragflow")
 
         dsn = f"host={self.host} port={self.port} dbname={self.db_name} user={self.user} password={self.password}"
         self.pool = pg_pool.ThreadedConnectionPool(2, 10, dsn=dsn)

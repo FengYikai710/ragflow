@@ -56,16 +56,16 @@ seekdb:
     host: '${SEEKDB_HOST:-seekdb}'
     port: ${SEEKDB_PORT:-2881}
 # Unified Vastbase access config: host/port/user/password/dbcompatibility are
-# shared; `name` is the metadata database (DB_TYPE=vastbase) and `db_name` is
-# the doc-engine vector database (DOC_ENGINE=vastbase).
+# shared; `meta_dbname` is the metadata database (DB_TYPE=vastbase) and
+# `vec_dbname` is the doc-engine vector database (DOC_ENGINE=vastbase).
 vastbase:
   host: '${VB_HOST:-host.docker.internal}'
   port: ${VB_PORT:-5432}
   user: '${VB_USERNAME:-ragflow}'
   password: '${VB_PASSWORD}'
   dbcompatibility: '${VB_DBCOMPATIBILITY:-B}'
-  name: '${VB_META_DBNAME:-rag_flow}'
-  db_name: '${VB_VEC_DBNAME:-ragflow}'
+  meta_dbname: '${VB_META_DBNAME:-rag_flow}'
+  vec_dbname: '${VB_VEC_DBNAME:-ragflow}'
   max_connections: 50
   stale_timeout: 300
 redis:

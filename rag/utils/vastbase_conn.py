@@ -294,7 +294,7 @@ def concat_dataframes(df_list: list[pd.DataFrame], select_fields: list[str]) -> 
 @singleton
 class VBConnection(DocStoreConnection):
     def __init__(self):
-        self.dbName = settings.VB.get("db_name", "rag_flow")
+        self.dbName = settings.VB.get("vec_dbname", "ragflow")
         vb_host = settings.VB.get("host", "vastbase")
         vb_port = settings.VB.get("port", 5432)
         vb_user = settings.VB.get("user", "rag_flow")

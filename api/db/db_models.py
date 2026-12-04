@@ -474,8 +474,8 @@ class RetryingPooledVastbaseBDatabase(PooledPostgresqlDatabase):
 
     def __init__(self, *args, **kwargs):
         # The unified vastbase: config block also carries doc-engine-only keys
-        # (db_name, dbcompatibility); drop them so only connect kwargs remain.
-        kwargs.pop("db_name", None)
+        # (vec_dbname, dbcompatibility); drop them so only connect kwargs remain.
+        kwargs.pop("vec_dbname", None)
         kwargs.pop("dbcompatibility", None)
         self.max_retries = kwargs.pop("max_retries", 5)
         self.retry_delay = kwargs.pop("retry_delay", 1)
@@ -547,7 +547,11 @@ class DatabaseMigrator(Enum):
 class BaseDataBase:
     def __init__(self):
         database_config = settings.DATABASE.copy()
-        db_name = database_config.pop("name")
+        db_name = database_config.pop("name", None)
+        if db_name is None:
+            # The unified vastbase: block names its metadata database
+            # meta_dbname instead of the generic name key.
+            db_name = database_config.pop("meta_dbname")
 
         pool_config = {
             "max_retries": 5,

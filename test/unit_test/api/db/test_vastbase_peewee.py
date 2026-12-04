@@ -88,12 +88,12 @@ class TestVastbaseDatabase:
             user="ragflow",
             password="password",
             dbcompatibility="B",
-            db_name="rag_vec",
+            vec_dbname="ragflow",
         )
         assert db is not None
         connect_params = db.connect_params
         assert "dbcompatibility" not in connect_params
-        assert "db_name" not in connect_params
+        assert "vec_dbname" not in connect_params
 
     def test_pooled_database_enum_values(self):
         """Test PooledDatabase enum has all expected values."""
