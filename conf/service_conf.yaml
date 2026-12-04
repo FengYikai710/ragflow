@@ -4,13 +4,21 @@ ragflow:
 admin:
   host: 0.0.0.0
   http_port: 9381
-vastbase:
+vb:
   host: 'host.docker.internal'
   port: 5432
   user: 'vastbase'
   password: 'Vastdata@123'
   db_name: 'vastbase'
   dbcompatibility: 'B'
+vastbase:
+  name: 'rag_flow'
+  user: 'vastbase'
+  password: 'Vastdata@123'
+  host: 'host.docker.internal'
+  port: 5432
+  max_connections: 50
+  stale_timeout: 300
 mysql:
   name: 'rag_flow'
   user: 'root'

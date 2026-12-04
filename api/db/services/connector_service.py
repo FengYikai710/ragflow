@@ -238,7 +238,7 @@ class SyncLogsService(CommonService):
             query = query.where(cls.model.connector_id == connector_id)
         else:
             database_type = os.getenv("DB_TYPE", "mysql")
-            if "postgres" in database_type.lower():
+            if database_type.lower() in ("postgres", "vastbase"):
                 expr = SQL(f"NOW() AT TIME ZONE '{TIMEZONE}' - make_interval(mins => t2.refresh_freq)")
             else:
                 expr = SQL("NOW() - INTERVAL `t2`.`refresh_freq` MINUTE")
@@ -317,7 +317,7 @@ class SyncLogsService(CommonService):
         )
 
         database_type = os.getenv("DB_TYPE", "mysql")
-        if "postgres" in database_type.lower():
+        if database_type.lower() in ("postgres", "vastbase"):
             expr = SQL(f"NOW() AT TIME ZONE '{TIMEZONE}' - make_interval(mins => t2.{freq_field})")
         else:
             expr = SQL(f"NOW() - INTERVAL `t2`.`{freq_field}` MINUTE")

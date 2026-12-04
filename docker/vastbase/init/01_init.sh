@@ -11,6 +11,7 @@ VB_USER="${VB_USERNAME:-ragflow}"
 # (upper + lower + digit + special chars, >= 8 chars)
 VB_PASS="${VB_PASSWORD:-Infini_Rag@123}"
 VB_VEC_DB="${VB_VEC_DBNAME:-ragflow}"
+VB_META_DB="${VB_META_DBNAME:-rag_flow}"
 
 # ── Step 1: Create user (must be in a DO block) ──────────────────────────
 # Contains the password in cleartext: mktemp gives 0600 perms, and the EXIT
@@ -31,23 +32,20 @@ SQL
 echo "Creating user ${VB_USER}..."
 vsql -f "${SQL_FILE}"
 
-# ── Step 2: Create databases (outside DO block — CREATE DATABASE requires
-#            a transaction commit and cannot run inside a PL/pgSQL block) ──
+# ── Step 2-4: Create the doc and metadata databases, grant privileges ────
+# CREATE DATABASE requires a transaction commit and cannot run inside a
+# PL/pgSQL block; schema grants must connect to each database.
 
-echo "Creating database ${VB_VEC_DB}..."
-vsql -c "CREATE DATABASE ${VB_VEC_DB} OWNER ${VB_USER}" 2>/dev/null \
-    || echo "  Database '${VB_VEC_DB}' already exists"
+for db in "${VB_VEC_DB}" "${VB_META_DB}"; do
+    echo "Creating database ${db}..."
+    vsql -c "CREATE DATABASE ${db} OWNER ${VB_USER}" 2>/dev/null \
+        || echo "  Database '${db}' already exists"
 
-# ── Step 3: Grant database-level privileges ──────────────────────────────
-
-echo "Granting privileges on ${VB_VEC_DB}..."
-vsql -c "GRANT ALL PRIVILEGES ON DATABASE ${VB_VEC_DB} TO ${VB_USER};"
-
-# ── Step 4: Grant schema permissions (must connect to each database) ─────
-
-echo "Granting schema permissions on ${VB_VEC_DB}..."
-vsql -d "${VB_VEC_DB}" -c "GRANT ALL ON SCHEMA public TO ${VB_USER};"
-vsql -d "${VB_VEC_DB}" -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO ${VB_USER};"
-vsql -d "${VB_VEC_DB}" -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO ${VB_USER};"
+    echo "Granting privileges on ${db}..."
+    vsql -c "GRANT ALL PRIVILEGES ON DATABASE ${db} TO ${VB_USER};"
+    vsql -d "${db}" -c "GRANT ALL ON SCHEMA public TO ${VB_USER};"
+    vsql -d "${db}" -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO ${VB_USER};"
+    vsql -d "${db}" -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO ${VB_USER};"
+done
 
 echo "ragflow initialization complete."

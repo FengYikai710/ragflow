@@ -55,13 +55,21 @@ seekdb:
     password: '${SEEKDB_PASSWORD:-infini_rag_flow}'
     host: '${SEEKDB_HOST:-seekdb}'
     port: ${SEEKDB_PORT:-2881}
-vastbase:
+vb:
   host: '${VB_HOST:-host.docker.internal}'
   port: ${VB_PORT:-5432}
   user: '${VB_USERNAME:-ragflow}'
   password: '${VB_PASSWORD}'
   db_name: '${VB_VEC_DBNAME:-ragflow}'
   dbcompatibility: '${VB_DBCOMPATIBILITY:-B}'
+vastbase:
+  name: '${VB_META_DBNAME:-rag_flow}'
+  user: '${VB_USERNAME:-ragflow}'
+  password: '${VB_PASSWORD}'
+  host: '${VB_HOST:-host.docker.internal}'
+  port: ${VB_PORT:-5432}
+  max_connections: 50
+  stale_timeout: 300
 redis:
   db: 1
   username: '${REDIS_USERNAME:-}'

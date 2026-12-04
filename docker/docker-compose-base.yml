@@ -164,6 +164,7 @@ services:
       - VB_PASSWORD=${VB_PASSWORD}
       - VB_USERNAME=${VB_USERNAME}
       - VB_VEC_DBNAME=${VB_VEC_DBNAME:-ragflow}
+      - VB_META_DBNAME=${VB_META_DBNAME:-rag_flow}
     ports:
       - ${VB_PORT:-5432}:5432
     volumes:
